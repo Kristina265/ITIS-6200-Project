@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SessionGuard | Security Lab</title>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-icon">S</span>
+            <div>
+                <h2>SessionGuard</h2>
+                <p>SECURITY LAB</p>
+            </div>
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <!-- Project Introduction -->
+        <section class="hero">
+            <p class="eyebrow">WEB APPLICATION SECURITY</p>
+
+            <h1>
+                Session-Fixation-Resistant
+                <span>Authentication Architecture</span>
+            </h1>
+
+            <p class="description">
+                Explore how session fixation works and how proper session
+                management protects users against unauthorized access.
+            </p>
+        </section>
+
+        <!-- Overview Cards -->
+        <section class="overview">
+
+            <div class="overview-card">
+                <span class="card-icon purple">01</span>
+                <div>
+                    <p>DEMO MODES</p>
+                    <h3>2 Authentication Modes</h3>
+                    <small>Vulnerable and protected</small>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <span class="card-icon green">02</span>
+                <div>
+                    <p>PRIMARY DEFENSE</p>
+                    <h3>Session Regeneration</h3>
+                    <small>New ID after successful login</small>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <span class="card-icon orange">03</span>
+                <div>
+                    <p>THREAT MODEL</p>
+                    <h3>Session Fixation</h3>
+                    <small>Attacker attempts session reuse</small>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Authentication Simulator -->
+        <section class="section-heading">
+            <div>
+                <p class="eyebrow">INTERACTIVE DEMONSTRATION</p>
+                <h2>Authentication Simulator</h2>
+                <p class="section-description">
+                    Compare vulnerable authentication with protected
+                    authentication.
+                </p>
+            </div>
+        </section>
+
+        <section class="simulator">
+
+            <!-- Login Panel -->
+            <div class="panel">
+
+                <div class="panel-heading">
+                    <h3>Application Login</h3>
+                    <span class="badge">DEMO</span>
+                </div>
+
+                <div class="mode-selector">
+                    <button id="vulnerableBtn" class="mode-btn"
+                            type="button">
+                        Vulnerable Mode
+                    </button>
+
+                    <button id="protectedBtn" class="mode-btn selected"
+                            type="button">
+                        Protected Mode
+                    </button>
+                </div>
+
+                <div id="modeNotice" class="notice protected-notice">
+                    <strong>Protected Mode Enabled</strong>
+                    <p>
+                        The session ID will change after successful login.
+                    </p>
+                </div>
+
+                <form id="loginForm">
+
+                    <label for="username">Demo Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        value="victim.demo"
+                        required
+                    >
+
+                    <label for="password">Demo Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        value="DemoOnly123!"
+                        required
+                    >
+
+                    <p class="hint">
+                        Demo only!
+                    </p>
+
+                    <button class="primary-btn" type="submit">
+                        Sign In to Demo →
+                    </button>
+
+                </form>
+
+                <div id="loginMessage" class="message">
+                    Ready to demonstrate session fixation.
+                </div>
+
+                <div class="session-box">
+                    <div>
+                        <p class="small-label">CURRENT SESSION ID</p>
+                        <code id="currentSession">SG-INITIAL-7F2A</code>
+                    </div>
+
+                    <span id="loginStatus" class="status">
+                        ANONYMOUS
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- Attacker Panel -->
+            <div class="panel attacker-panel">
+
+                <div class="panel-heading">
+                    <h3>Attacker's Browser</h3>
+                    <span class="danger-badge">SIMULATED</span>
+                </div>
+
+                <p class="section-description">
+                    The attacker captures a copy of the session ID before
+                    the victim logs in.
+                </p>
+
+                <div class="attacker-session">
+                    <p class="small-label">ATTACKER'S SAVED SESSION ID</p>
+
+                    <code id="attackerSession">SG-INITIAL-7F2A</code>
+
+                    <p id="captureStatus">
+                        Initial session ID captured.
+                    </p>
+                </div>
+
+                <button id="captureBtn" class="secondary-btn" type="button">
+                    Capture Current Session ID
+                </button>
+
+                <hr>
+
+                <h3 class="attack-heading">Test Session Reuse</h3>
+
+                <p class="section-description">
+                    Check whether the saved session ID still matches
+                    the authenticated session.
+                </p>
+
+                <button id="attackBtn" class="danger-btn" type="button">
+                    Test Attacker's Session →
+                </button>
+
+                <div id="attackResult" class="result">
+                    <strong>Waiting for test</strong>
+                    <p>
+                        Sign in first, then test the saved session ID.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Session Lifecycle -->
+        <section class="panel lifecycle">
+
+            <p class="eyebrow">SESSION LIFECYCLE</p>
+
+            <h2>How the Attack Works</h2>
+
+            <div class="steps">
+
+                <div class="step" id="step1">
+                    <span>1</span>
+                    <h3>Session Created</h3>
+                    <p>An anonymous session ID is created.</p>
+                </div>
+
+                <div class="step" id="step2">
+                    <span>2</span>
+                    <h3>User Logs In</h3>
+                    <p>The application authenticates the demo user.</p>
+                </div>
+
+                <div class="step" id="step3">
+                    <span>3</span>
+                    <h3>Session Tested</h3>
+                    <p>The application checks whether the old ID is accepted.</p>
+                </div>
+
+            </div>
+
+            <div id="traceMessage" class="trace">
+                Start by signing in to the demonstration.
+            </div>
+
+        </section>
+
+        <!-- Security Defenses -->
+        <section class="defenses">
+
+            <p class="eyebrow">DEFENSE IN DEPTH</p>
+
+            <h2>Security Mechanisms</h2>
+
+            <p class="section-description">
+                Multiple security controls help protect authenticated sessions.
+            </p>
+
+            <div class="defense-grid">
+
+                <article class="defense-card">
+                    <span class="defense-icon green">↻</span>
+                    <h3>Session Regeneration</h3>
+                    <p>
+                        Generate a new session ID after successful
+                        authentication and invalidate the previous ID.
+                    </p>
+                </article>
+
+                <article class="defense-card">
+                    <span class="defense-icon purple">◉</span>
+                    <h3>HttpOnly Cookies</h3>
+                    <p>
+                        Prevent client-side JavaScript from reading the
+                        session cookie.
+                    </p>
+                </article>
+
+                <article class="defense-card">
+                    <span class="defense-icon blue">🔒</span>
+                    <h3>Secure Cookies</h3>
+                    <p>
+                        Ensure the browser sends the cookie only over
+                        HTTPS connections.
+                    </p>
+                </article>
+
+                <article class="defense-card">
+                    <span class="defense-icon orange">⇄</span>
+                    <h3>SameSite Cookies</h3>
+                    <p>
+                        Restrict cookies in certain cross-site contexts
+                        and help reduce CSRF risks.
+                    </p>
+                </article>
+
+                <article class="defense-card">
+                    <span class="defense-icon blue">✓</span>
+                    <h3>Server-Side Validation</h3>
+                    <p>
+                        Validate sessions and authorization on the
+                        server for protected requests.
+                    </p>
+                </article>
+
+                <article class="defense-card">
+                    <span class="defense-icon green">⏱</span>
+                    <h3>Session Expiration</h3>
+                    <p>
+                        Expire inactive sessions and invalidate
+                        server-side session state on logout.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <footer>
+            <strong>SessionGuard</strong>
+            <span>Session-Fixation-Resistant Authentication Architecture</span>
+            <small>Security Project</small>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
