@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SessionGuard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-mark">{% block brand_mark %}S{% endblock %}</span>
+      <div>
+        <strong>{% block brand_name %}SessionGuard{% endblock %}</strong>
+        <span class="brand-sub">{% block brand_sub %}SECURITY LAB{% endblock %}</span>
+      </div>
+    </div>
+    <div class="nav-right">{% block nav_right %}{% endblock %}</div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    {% block footer %}SessionGuard · session-fixation lab{% endblock %}
+  </footer>
+
+</body>
+</html>

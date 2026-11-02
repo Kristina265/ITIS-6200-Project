@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}SessionGuard · target app{% endblock %}
+
+{% block nav_right %}
+  <span class="chip mode-{{ mode }}">{{ mode|upper }} MODE</span>
+{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <p class="eyebrow">INTERACTIVE LAB</p>
+    <h1>Session Fixation Demonstration</h1>
+    <p class="lead">Switch the server between configurations and watch how a planted
+       session ID behaves before and after the user logs in.</p>
+  </section>
+
+  <div class="modebar">
+    <div class="segmented">
+      <a class="seg vulnerable {{ 'active' if mode == 'vulnerable' }}"     href="/mode/vulnerable">Vulnerable</a>
+      <a class="seg intermediate {{ 'active' if mode == 'intermediate' }}" href="/mode/intermediate">Intermediate</a>
+      <a class="seg protected {{ 'active' if mode == 'protected' }}"       href="/mode/protected">Protected</a>
+    </div>
+    <p class="mode-desc">{{ mode_desc }}</p>
+  </div>
+
+  <div class="grid">
+
+    <section class="card">
+      <h3>Current session</h3>
+      <p class="label">SESSION COOKIE</p>
+      <code class="sid">{{ session_id }}</code>
+
+      <div class="flags">
+        {% for f in flags %}
+          <span class="flag {{ 'on' if f.on else 'off' }}">{{ f.name }}</span>
+        {% endfor %}
+      </div>
+
+      <span class="pill {{ 'pill-on' if authenticated }}">
+        {{ 'AUTHENTICATED' if authenticated else 'ANONYMOUS' }}
+      </span>
+    </section>
+
+    <section class="card">
+      {% if authenticated %}
+        <h3>Signed in</h3>
+        <p class="lead" style="font-size:14px">Welcome back, <b>{{ username }}</b>.</p>
+        <a class="btn btn-ghost" href="/account">View account</a>
+        <form method="post" action="/logout">
+          <button class="btn btn-danger" type="submit">Log out</button>
+        </form>
+      {% else %}
+        <h3>Sign in</h3>
+        <form method="post" action="/login">
+          <label class="field" for="username">Username</label>
+          <input type="text" id="username" name="username" value="victim.demo">
+          <label class="field" for="password">Password</label>
+          <input type="password" id="password" name="password" value="DemoOnly123!">
+          <button class="btn btn-primary" type="submit">Sign in</button>
+        </form>
+      {% endif %}
+    </section>
+
+  </div>
+{% endblock %}

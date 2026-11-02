@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}SessionGuard · account{% endblock %}
+
+{% block nav_right %}
+  <span class="chip mode-{{ mode }}">{{ mode|upper }} MODE</span>
+{% endblock %}
+
+{% block content %}
+  {% if authenticated %}
+    <div class="result-card ok">
+      <p class="eyebrow" style="color:var(--green)">ACCESS GRANTED</p>
+      <h2>Account</h2>
+      <p>Signed in as <b>{{ username }}</b> &middot; {{ email }}</p>
+      <p class="label" style="margin-top:16px">SESSION ID IN USE</p>
+      <code class="sid">{{ session_id }}</code>
+      <p class="lead" style="font-size:13px">Any browser presenting this session ID
+         reaches this page with no password.</p>
+      <p class="linkline"><a href="/">&larr; Back to app</a></p>
+    </div>
+  {% else %}
+    <div class="result-card no">
+      <p class="eyebrow" style="color:var(--red)">401 · UNAUTHENTICATED</p>
+      <h2>Not logged in</h2>
+      <p>Session ID <code class="sid" style="display:inline;padding:2px 6px">{{ session_id }}</code>
+         is not attached to a logged-in account.</p>
+      <p class="linkline"><a href="/">&larr; Back to app</a></p>
+    </div>
+  {% endif %}
+{% endblock %}
