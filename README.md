@@ -1,2 +1,1 @@
-# ITIS-6200-Project
-6200-Course project
+Use https://app.lab.test:5000 and https://evil.lab.test:5001

@@ -12,6 +12,9 @@
     <h1>Session Fixation Demonstration</h1>
     <p class="lead">Switch the server between configurations and watch how a planted
        session ID behaves before and after the user logs in.</p>
+    <p>To compare all modes with the same ID, use the trial controls on
+      <a href="{{ attacker_url }}/">the attacker console</a>.
+      The mode buttons below reset your session; do not use them during a trial.</p>
   </section>
 
   <div class="modebar">
@@ -29,6 +32,13 @@
       <h3>Current session</h3>
       <p class="label">SESSION COOKIE</p>
       <code class="sid">{{ session_id }}</code>
+      {# Compare the saved pre-login ID with the ID the server is using now. #}
+      {% if login_id %}
+        <p class="label">ID BEFORE LOGIN (KNOWN TO ATTACKER)</p>
+        <code class="sid">{{ login_id }}</code>
+        <p>{{ 'ROTATED: the original ID no longer authenticates.' if login_id != session_id
+              else 'UNCHANGED: the attacker can reuse the original ID.' }}</p>
+      {% endif %}
 
       <div class="flags">
         {% for f in flags %}
@@ -51,6 +61,7 @@
         </form>
       {% else %}
         <h3>Sign in</h3>
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
         <form method="post" action="/login">
           <label class="field" for="username">Username</label>
           <input type="text" id="username" name="username" value="victim.demo">

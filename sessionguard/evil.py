@@ -1,46 +1,43 @@
-"""
-evil.lab.test — attacker console
-================================
+"""Attacker app for the local lab."""
+import re
+from flask import Flask, redirect, render_template, request
+try:
+    from .lab_runtime import FRONTEND_DIR, ATTACKER_PORT, ATTACKER_URL, TARGET_URL, canonical_address, run_https
+except ImportError:
+    # Lets us run this file directly.
+    from lab_runtime import FRONTEND_DIR, ATTACKER_PORT, ATTACKER_URL, TARGET_URL, canonical_address, run_https
 
-FRONTEND SCAFFOLD. Renders the attacker page and its "planted" confirmation
-state so the UI can be seen and tested. The actual cookie-planting response is
-left to the backend work — see the TODO in /plant.
-
-Run:
-    python evil.py                # http://evil.lab.test:5001
-    PORT=5002 python evil.py      # if 5001 is taken
-"""
-
-import os
-from flask import Flask, request, render_template
-
-app = Flask(__name__)
-
-# Where the "Open target app" link points. Change the port here if you run the
-# target app somewhere other than 5000 (e.g. http://app.lab.test:8000).
-TARGET_URL = os.environ.get("TARGET_URL", "http://app.lab.test:5000")
-DEFAULT_SID = "attacker-chosen-0001"
+app = Flask(__name__, template_folder=str(FRONTEND_DIR / 'templates'),
+            static_folder=str(FRONTEND_DIR / 'static'))
+canonical_address(app, ATTACKER_URL)
+DEFAULT_SID = ''
 
 
-@app.route("/")
+@app.get('/')
 def home():
-    return render_template("evil.html", planted=None,
-                           default_sid=DEFAULT_SID, target_url=TARGET_URL)
+    return render_template('evil.html', default_sid=request.args.get('sid', DEFAULT_SID),
+                           trial_mode=request.args.get('mode'), target_url=TARGET_URL)
 
 
-@app.route("/plant")
+@app.get('/plant')
+@app.get('/replay')
 def plant():
-    sid = request.args.get("sid", DEFAULT_SID)
-    # >>> BACKEND TODO (planting):
-    #   Return a response that sets the cross-subdomain cookie, e.g.
-    #       resp = make_response(render_template(...))
-    #       resp.set_cookie("session", sid, domain=".lab.test", path="/")
-    #       return resp
-    #   For now we only show the confirmation UI; no cookie is actually set.
-    return render_template("evil.html", planted=sid,
-                           default_sid=sid, target_url=TARGET_URL)
+    sid = request.args.get('sid', '')
+    if not re.fullmatch(r'[A-Za-z0-9_-]{20,128}', sid):
+        return 'Paste a real anonymous session ID from the target first.', 400
+    # Send replays to the account page.
+    destination = TARGET_URL + '/account?replay=1' if request.path == '/replay' else TARGET_URL
+    response = redirect(destination)
+    # Save the cookie before heading to the target.
+    # The shared domain lets both apps use it.
+    response.set_cookie('session', sid, domain='lab.test', path='/', secure=True, httponly=True, samesite='Lax')
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "5001"))
-    app.run(host="0.0.0.0", port=port, debug=True)
+def run():
+    run_https(app, ATTACKER_URL, ATTACKER_PORT)
+
+
+if __name__ == '__main__':
+    run()
