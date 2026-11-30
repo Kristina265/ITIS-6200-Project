@@ -1,0 +1,2 @@
+# Keep one dependency list whether installing from the root or sessionguard.
+-r sessionguard/requirements.txt

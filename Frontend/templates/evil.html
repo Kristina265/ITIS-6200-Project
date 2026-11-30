@@ -1,0 +1,98 @@
+﻿{% extends "base.html" %}
+{% block title %}Attacker console{% endblock %}
+{% block body_class %}attacker{% endblock %}
+{% block brand_name %}evil.lab.test{% endblock %}
+{% block brand_sub %}ATTACKER CONSOLE{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Compare session ID reuse</h1>
+  <p class="lead">Keep one original ID. Reset the trial, let the victim log in, then replay that original ID.</p>
+</section>
+<section class="card">
+  <h3>1. Save an anonymous session ID</h3>
+  <p>Open <a href="{{ target_url }}" target="_blank">the target</a> before login.
+     Inspect &gt; Application &gt; Cookies: copy the <code>session</code> value here.</p>
+  <label class="field" for="sid">Original ID known to the attacker</label>
+  <input id="sid" value="{{ default_sid }}" autocomplete="off">
+  <p id="error" role="alert"></p>
+  <h3>2. Start a fresh trial with this same ID</h3>
+  <p>These controls erase all existing lab sessions and create a fresh anonymous session
+     using the ID above. This explicit lab reset lets you compare the same ID across modes.
+     Do this once before victim login, never between login and replay.</p>
+  {# Reset on the target server, where the session records and selected mode live. #}
+  <form id="trial" method="post" action="{{ target_url }}/lab/start">
+    <input type="hidden" name="sid" id="trialSid">
+    <button class="btn btn-ghost" name="mode" value="vulnerable">Start vulnerable trial</button>
+    <button class="btn btn-ghost" name="mode" value="intermediate">Start intermediate trial</button>
+    <button class="btn btn-ghost" name="mode" value="protected">Start protected trial</button>
+  </form>
+  <p id="trialStatus">{% if trial_mode %}Fresh {{ trial_mode }} trial started. Now open the planting link in the victim browser.{% endif %}</p>
+  <h3>3. Give the planting link to the victim</h3>
+  <button class="btn btn-danger" id="gen" type="button">Generate planting link</button>
+  <div id="linkout" hidden>
+    <p>Open this in a separate victim browser/profile. It plants the original ID and redirects to login.</p>
+    <input id="link" readonly style="width:100%">
+    <button class="btn btn-ghost" id="copy" type="button">Copy link</button>
+  </div>
+  <p>The victim signs in as <b>victim.demo</b> / <b>DemoOnly123!</b>.
+     Leave them signed in. Do not change the mode or copy their new ID.</p>
+  <h3>4. Replay the saved ID as the attacker</h3>
+  <button class="btn btn-danger" id="replay" type="button">Replay saved ID against account</button>
+  <p>This button installs exactly the ID above, then opens the real account route.
+     It does not use whichever authenticated cookie is currently in this browser.</p>
+  <table style="width:100%;text-align:left">
+    <thead><tr><th>Mode</th><th>Victim ID after login</th><th>Attacker's original ID</th></tr></thead>
+    <tbody>
+      <tr><td>Vulnerable</td><td>Unchanged</td><td>Access granted</td></tr>
+      <tr><td>Intermediate</td><td>Unchanged; hardened cookie</td><td>Access granted</td></tr>
+      <tr><td>Protected</td><td>New ID; old ID deleted</td><td>Blocked (401)</td></tr>
+    </tbody>
+  </table>
+  <p>After checking the result, return here and start the next mode with the same saved ID.
+     Use separate browser profiles so attacker replay does not overwrite the victim's new cookie.</p>
+</section>
+<script>
+(() => {
+  const sid = document.getElementById('sid');
+  // Keep the original ID when returning from the account page or changing trials.
+  const saved = localStorage.getItem('lab-original-id');
+  if (!sid.value && saved) sid.value = saved;
+  function original() {
+    const value = sid.value.trim();
+    if (!/^[A-Za-z0-9_-]{20,128}$/.test(value)) {
+      document.getElementById('error').textContent = 'Paste the anonymous session ID first.';
+      return null;
+    }
+    document.getElementById('error').textContent = '';
+    localStorage.setItem('lab-original-id', value);
+    return value;
+  }
+  function generate() {
+    const value = original();
+    if (!value) return;
+    document.getElementById('link').value = location.origin + '/plant?sid=' + encodeURIComponent(value);
+    document.getElementById('linkout').hidden = false;
+  }
+  document.getElementById('trial').addEventListener('submit', event => {
+    const value = original();
+    if (!value) { event.preventDefault(); return; }
+    // Send the saved ID with the mode button that was clicked.
+    document.getElementById('trialSid').value = value;
+  });
+  document.getElementById('gen').addEventListener('click', generate);
+  document.getElementById('copy').addEventListener('click', async () => {
+    const link = document.getElementById('link');
+    try {
+      await navigator.clipboard.writeText(link.value);
+      document.getElementById('copy').textContent = 'Copied';
+    } catch (_) { link.select(); }
+  });
+  document.getElementById('replay').addEventListener('click', () => {
+    // Reinstall the saved ID instead of checking the victim's current cookie by mistake.
+    const value = original();
+    if (value) location.href = location.origin + '/replay?sid=' + encodeURIComponent(value);
+  });
+  if (sid.value) generate();
+})();
+</script>
+{% endblock %}

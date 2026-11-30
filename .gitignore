@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+sessionguard/.sessions/
+.pytest_cache/
+.idea/

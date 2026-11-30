@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}SessionGuard · account{% endblock %}
+
+{% block nav_right %}
+  <span class="chip mode-{{ mode }}">{{ mode|upper }} MODE</span>
+{% endblock %}
+
+{% block content %}
+  {# A victim viewing their account isn't an attack result. Replay uses the original cookie. #}
+  {% if replay %}
+    <section class="card">
+      <h2>Attacker replay: {{ 'ACCESS GRANTED' if authenticated else 'BLOCKED (401)' }}</h2>
+      <p>Mode: <b>{{ mode|upper }}</b>. This request uses the saved ID installed by evil.lab.test.</p>
+      <p class="label">ORIGINAL ID SENT IN THIS REQUEST</p>
+      <code class="sid">{{ presented_id }}</code>
+      <p>{{ 'The original ID still points to the victim account. Cookie flags do not rotate an ID.'
+            if authenticated else 'This original ID does not authenticate this request. After protected login, its server record is deleted.' }}</p>
+      <a href="{{ attacker_url }}/">Return to attacker console</a>
+    </section>
+  {% else %}
+    <p>This checks the current browser cookie. The victim should have access in all modes.
+       Use <b>Replay saved ID</b> on the attacker console to test fixation.</p>
+  {% endif %}
+  {% if authenticated %}
+    <div class="result-card ok">
+      <p class="eyebrow" style="color:var(--green)">ACCESS GRANTED</p>
+      <h2>Account</h2>
+      <p>Signed in as <b>{{ username }}</b> &middot; {{ email }}</p>
+      <p class="label" style="margin-top:16px">SESSION ID IN USE</p>
+      <code class="sid">{{ session_id }}</code>
+      <p class="lead" style="font-size:13px">The server accepted this browser's session cookie.
+         Protected mode also checks the browser binding.</p>
+      <p class="linkline"><a href="/">&larr; Back to app</a></p>
+    </div>
+  {% else %}
+    <div class="result-card no">
+      <p class="eyebrow" style="color:var(--red)">401 · UNAUTHENTICATED</p>
+      <h2>Not logged in</h2>
+      <p>Session ID <code class="sid" style="display:inline;padding:2px 6px">{{ session_id }}</code>
+         is not attached to a logged-in account.</p>
+      <p class="linkline"><a href="/">&larr; Back to app</a></p>
+    </div>
+  {% endif %}
+{% endblock %}
